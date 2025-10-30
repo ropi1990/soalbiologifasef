@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Biologi: Sel & Regulasi Tumbuhan</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Menggunakan font Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Style untuk jawaban yang dipilih */
+        .selected {
+            background-color: #3b82f6 !important; /* bg-blue-500 */
+            color: white !important;
+            border-color: #3b82f6 !important; /* border-blue-500 */
+        }
+        /* Style untuk jawaban benar setelah dicek */
+        .correct {
+            background-color: #22c55e !important; /* bg-green-500 */
+            color: white !important;
+            border-color: #22c55e !important; /* border-green-500 */
+        }
+        /* Style untuk jawaban salah setelah dicek */
+        .incorrect {
+            background-color: #ef4444 !important; /* bg-red-500 */
+            color: white !important;
+            border-color: #ef4444 !important; /* border-red-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white w-full max-w-2xl rounded-xl shadow-lg p-6 md:p-8">
+
+        <!-- Header Kuis -->
+        <h1 class="text-2xl md:text-3xl font-bold text-center text-gray-800 mb-2">
+            Kuis Biologi
+        </h1>
+        <p class="text-center text-gray-600 mb-6">
+            Materi: Sel & Regulasi Tumbuhan
+        </p>
+
+        <!-- Kontainer Kuis (dikelola oleh JS) -->
+        <div id="quiz-container">
+            
+            <!-- Pertanyaan -->
+            <div id="question-container" class="mb-6">
+                <p class="text-lg md:text-xl font-semibold text-gray-900 mb-2">
+                    <span id="question-number" class="font-bold"></span> 
+                    <span id="question-text"></span>
+                </p>
+                <p id="question-hint" class="text-sm text-gray-500 italic"></p>
+            </div>
+
+            <!-- Pilihan Jawaban -->
+            <div id="options-container" class="space-y-3">
+                <!-- Pilihan akan dimasukkan oleh JS -->
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="mt-8 flex justify-between items-center">
+                <button id="prev-btn" class="bg-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-gray-400 transition duration-200 disabled:opacity-50" disabled>
+                    Sebelumnya
+                </button>
+                <button id="next-btn" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-blue-700 transition duration-200">
+                    Berikutnya
+                </button>
+                <button id="finish-btn" class="hidden bg-green-600 text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-green-700 transition duration-200">
+                    Selesai
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Layar Hasil (dikelola oleh JS) -->
+        <div id="result-container" class="hidden text-center">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Kuis Selesai!</h2>
+            <p class="text-xl text-gray-700 mb-6">
+                Skor Anda: 
+                <span id="score" class="font-bold text-blue-600 text-3xl"></span>
+            </p>
+            <p class="text-gray-600 mb-6">
+                Anda menjawab benar <span id="correct-count" class="font-semibold"></span> dari <span id="total-count" class="font-semibold"></span> soal.
+            </p>
+            <button id="restart-btn" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium shadow-sm hover:bg-blue-700 transition duration-200">
+                Ulangi Kuis
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Data Kuis (10 Soal) ---
+        const quizData = [
+            {
+                question: "Organel sel yang berfungsi sebagai tempat utama produksi energi (ATP) melalui proses respirasi seluler adalah...",
+                options: ["Ribosom", "Mitokondria", "Badan Golgi", "Lisosom", "Retikulum Endoplasma Kasar"],
+                answer: "Mitokondria",
+                hint: "Organel ini sering disebut sebagai 'powerhouse' atau 'pabrik energi' sel."
+            },
+            {
+                question: "Manakah di antara organel berikut yang ditemukan pada sel tumbuhan namun TIDAK ditemukan pada sel hewan?",
+                options: ["Mitokondria dan Ribosom", "Membran Plasma dan Sitoplasma", "Nukleus dan Badan Golgi", "Dinding Sel dan Kloroplas", "Lisosom dan Sentriol"],
+                answer: "Dinding Sel dan Kloroplas",
+                hint: "Pikirkan struktur apa yang memberi bentuk kaku pada tumbuhan dan organel apa yang digunakan untuk fotosintesis."
+            },
+            {
+                question: "Peristiwa bergeraknya molekul air dari larutan hipotonik (encer) ke larutan hipertonik (pekat) melalui membran semipermeabel disebut...",
+                options: ["Difusi", "Transpor Aktif", "Osmosis", "Imbibisi", "Endositosis"],
+                answer: "Osmosis",
+                hint: "Proses ini menjelaskan mengapa sel tumbuhan bisa menjadi turgid atau mengalami plasmolisis."
+            },
+            {
+                question: "Sel tumbuhan yang dimasukkan ke dalam larutan garam pekat akan mengalami plasmolisis. Hal ini terjadi karena...",
+                options: [
+                    "Air dari larutan garam masuk ke dalam sel secara osmosis.",
+                    "Garam dari larutan masuk ke dalam sel secara difusi.",
+                    "Air dari dalam sel keluar menuju larutan garam secara osmosis.",
+                    "Dinding sel pecah karena tekanan osmosis yang tinggi.",
+                    "Sel melakukan transpor aktif untuk mengeluarkan garam."
+                ],
+                answer: "Air dari dalam sel keluar menuju larutan garam secara osmosis.",
+                hint: "Plasmolisis adalah menyusutnya protoplasma. Ini terkait dengan pergerakan air (osmosis) dari konsentrasi air tinggi ke rendah."
+            },
+            {
+                question: "Organel yang berperan dalam sintesis protein berdasarkan kode genetik dari mRNA adalah...",
+                options: ["Nukleus", "Mitokondria", "Badan Golgi", "Ribosom", "Lisosom"],
+                answer: "Ribosom",
+                hint: "Organel ini bisa ditemukan bebas di sitoplasma atau menempel pada Retikulum Endoplasma."
+            },
+            {
+                question: "Hormon pada tumbuhan yang berperan dominan dalam merangsang pembelahan sel (sitokinesis) dan menunda penuaan daun adalah...",
+                options: ["Auksin", "Giberelin", "Sitokinin", "Asam Absisat (ABA)", "Gas Etilen"],
+                answer: "Sitokinin",
+                hint: "Nama hormon ini mirip dengan istilah untuk 'pembelahan sel'."
+            },
+            {
+                question: "Batang tumbuhan yang tumbuh membengkok ke arah datangnya cahaya matahari merupakan contoh gerak...",
+                options: ["Fototropisme negatif", "Fototropisme positif", "Geotropisme positif", "Fotonasti", "Tigmotropisme"],
+                answer: "Fototropisme positif",
+                hint: "'Foto' berarti cahaya, dan 'tropisme' berarti gerak yang arahnya ditentukan oleh rangsangan."
+            },
+            {
+                question: "Hormon yang berperan dalam dormansi biji dan penutupan stomata saat kondisi kekeringan adalah...",
+                options: ["Auksin", "Giberelin", "Sitokinin", "Gas Etilen", "Asam Absisat (ABA)"],
+                answer: "Asam Absisat (ABA)",
+                hint: "Hormon ini sering dianggap sebagai 'penghambat' pertumbuhan atau 'hormon stres'."
+            },
+            {
+                question: "Gerak menutupnya daun putri malu (Mimosa pudica) saat disentuh adalah contoh dari...",
+                options: ["Seismonasti (Tigmonasti)", "Fotonasti", "Tigmotropisme", "Niktinasti", "Hidrotropisme"],
+                answer: "Seismonasti (Tigmonasti)",
+                hint: "Gerak ini terjadi cepat sebagai respons terhadap sentuhan, dan arah menutupnya daun selalu sama tidak peduli dari mana sentuhan berasal."
+            },
+            {
+                question: "Respon tumbuhan terhadap lamanya periode penyinaran cahaya (panjang hari) yang mempengaruhi pembungaan disebut...",
+                options: ["Fototropisme", "Fotosintesis", "Fotoperiodisme", "Vernalisasi", "Fotonasti"],
+                answer: "Fotoperiodisme",
+                hint: "Istilah ini menjelaskan mengapa beberapa tumbuhan berbunga di musim semi (hari panjang) dan lainnya di musim gugur (hari pendek)."
+            }
+        ];
+
+        // --- Variabel Status Kuis ---
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let score = 0;
+
+        // --- Elemen DOM ---
+        const quizContainer = document.getElementById('quiz-container');
+        const resultContainer = document.getElementById('result-container');
+        
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const questionHintEl = document.getElementById('question-hint');
+        const optionsContainer = document.getElementById('options-container');
+        
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const finishBtn = document.getElementById('finish-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // --- Fungsi Logika Kuis ---
+
+        /** Memuat pertanyaan saat ini */
+        function loadQuestion() {
+            const question = quizData[currentQuestionIndex];
+            
+            questionNumberEl.textContent = `Soal ${currentQuestionIndex + 1}:`;
+            questionTextEl.textContent = question.question;
+            questionHintEl.textContent = `Petunjuk: ${question.hint}`;
+            
+            optionsContainer.innerHTML = ''; // Kosongkan pilihan sebelumnya
+
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.className = "block w-full text-left px-4 py-3 border-2 border-gray-300 rounded-lg hover:bg-gray-100 transition duration-200";
+                
+                // Tandai jika sudah dipilih sebelumnya
+                if (userAnswers[currentQuestionIndex] === option) {
+                    button.classList.add('selected');
+                }
+                
+                button.onclick = () => selectAnswer(button, option);
+                optionsContainer.appendChild(button);
+            });
+
+            updateNavigationButtons();
+        }
+
+        /** Menyimpan jawaban yang dipilih */
+        function selectAnswer(selectedButton, option) {
+            // Hapus kelas 'selected' dari semua tombol
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Tambahkan kelas 'selected' ke tombol yang diklik
+            selectedButton.classList.add('selected');
+            
+            // Simpan jawaban
+            userAnswers[currentQuestionIndex] = option;
+        }
+
+        /** Memperbarui status tombol navigasi */
+        function updateNavigationButtons() {
+            // Tombol 'Sebelumnya'
+            prevBtn.disabled = currentQuestionIndex === 0;
+
+            // Tombol 'Berikutnya' dan 'Selesai'
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.classList.add('hidden');
+                finishBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                finishBtn.classList.add('hidden');
+            }
+        }
+
+        /** Pergi ke pertanyaan berikutnya */
+        function nextQuestion() {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        }
+
+        /** Pergi ke pertanyaan sebelumnya */
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        /** Menghitung skor dan menampilkan hasil */
+        function finishQuiz() {
+            score = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === quizData[index].answer) {
+                    score++;
+                }
+            });
+
+            // Tampilkan hasil
+            document.getElementById('score').textContent = `${(score / quizData.length) * 100}`;
+            document.getElementById('correct-count').textContent = score;
+            document.getElementById('total-count').textContent = quizData.length;
+
+            quizContainer.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+        }
+
+        /** Mengulang kuis */
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers.fill(null);
+            score = 0;
+
+            resultContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        // --- Event Listeners ---
+        nextBtn.addEventListener('click', nextQuestion);
+        prevBtn.addEventListener('click', prevQuestion);
+        finishBtn.addEventListener('click', finishQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // --- Memulai Kuis ---
+        loadQuestion();
+
+    </script>
+</body>
+</html>
+
